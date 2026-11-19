@@ -4189,8 +4189,11 @@ button, a, .weapon-slot, .mon-card{ touch-action:manipulation; }              /*
     const m = Math.max(isPracticeMode ? perfPracticeSavedMode : perfSavedMode, floor);
     perfMode = m;
     const app = $('#app');
-    app.classList.toggle('fx-lite', m >= 1);
-    app.classList.toggle('fx-ultra', m >= 2);
+    // (d16) 가벼운 모드는 '게임 플레이 화면'에서만 적용한다. 메인·랭킹 화면은 가만히 있는 화면이라 켤 필요가 없고,
+    // 켜 두면 버튼 입체감(그림자 띠)·제목 빛·몬스터 표정 애니메이션만 사라졌다.
+    const inGame = !!gameScreen && gameScreen.classList.contains('active');
+    app.classList.toggle('fx-lite', inGame && m >= 1);
+    app.classList.toggle('fx-ultra', inGame && m >= 2);
   }
   function raisePerfMode(){
     if(isPracticeMode){
@@ -7201,6 +7204,7 @@ const ART = (function(){
     startScreen.classList.toggle('active', name==='start');
     gameScreen.classList.toggle('active', name==='playing');
     rankingScreen.classList.toggle('active', name==='ranking');
+    applyPerfMode();   // (d16) 화면이 바뀔 때마다 가벼운 모드를 게임 화면에서만 켜고 나머지에서는 끈다
     renderBoostUI();
     fitActiveScreen();
   }
